@@ -1,0 +1,97 @@
+F3K LOW LAUNCH SCORER — v2.3.1 RELEASE
+======================================================
+Released:  April 2026
+Coded by:  Claude Sonnet 4.6
+Guided by: Brent Lytle
+Archived:  2026-04-08
+
+WHAT'S NEW IN v2.3.1  (bugfix release — OpenTX/EdgeTX only)
+------------------------------------------------------
+  Fix: intermittent loss of launch switch during flying window.
+
+  Root cause: updateDetectView() scanned the same swLastVals[] shadow
+  array used by updateDetect(), but never wrote the updated values back.
+  If the launch switch was HIGH (arm raised) when init() ran, the stale
+  HIGH entry caused the first release of the launch switch after the
+  DETECT_VIEW_SW screen to silently call confirmViewSwitch(), clobbering
+  viewSwId with the launch switch index. From that point getSwVal() and
+  the view-switch poller both tracked the same physical switch, causing
+  press/release state confusion — the launch switch appeared dead.
+  Exiting fully fixed it because init() re-snapshotted fresh values.
+
+  Fix: added   state.swLastVals[i] = v   inside the updateDetectView()
+  loop, matching the identical line that was already present in
+  updateDetect(). ETHOS files (ll_main.lua, llX18.lua) are unaffected —
+  they handle view-switch detection differently and do not have this path.
+
+WHAT'S NEW IN v2.3
+------------------------------------------------------
+  A/B dual-score toggle now requires a double-click of ENTER (< 500 ms)
+  to prevent accidental screen changes during a flight.
+  Single ENTER press no longer switches A/B — it arms the first click.
+  Second ENTER press within 500 ms fires the toggle and beeps confirmation.
+  enterLastTime resets on openWindow() so the window-open ENTER never
+  accidentally counts as the first half of a double-click.
+
+WHAT'S NEW IN v2.2
+------------------------------------------------------
+  Dual scoring screens A and B, toggled with ENTER key
+  Screen A: T-H (secs minus feet) per flight, summed across round
+  Screen B: nonlinear exponential formula, averaged across round
+    S_t = (T / T_max)^0.425 * 1000  where T_max = max flight time
+    H<=100ft bonus: + (100-H)^1.6 * 0.113
+    H>100ft penalty: - (H-100)^2.3 * 0.09  clamped 0..1100
+  T_max now uses configured max flight time (not window duration)
+  Throttle stick selectable as simulated altimeter (Thr(sim))
+    Full down = 0 ft, full up = 200 ft
+  View switch detect screen at startup (select A/B toggle switch)
+  Window extended to 30 minutes max
+  Max flight time defaults to min(window, 3:00)
+  Flight capped at window boundary if window expires mid-flight
+  Results show B score primary, A score in parentheses
+  ETHOS: race-dash chip display with SUM[A]/AVG[B] labels
+  ETHOS: launch switch opens window and controls all flight start/stop
+
+FILES
+------------------------------------------------------
+File                   Radio                        Platform SHA-256 (first 12)
+----                   -----                        -------- ------------------
+llXLit.lua             FrSky Taranis X-Lite         OpenTX   a0d36c7bf447  (33,868 bytes)
+llX9L.lua              FrSky Taranis X9 Lite        OpenTX   04b24a4e25b3  (33,868 bytes)
+llX9D.lua              FrSky Taranis X9D+ 2019      OpenTX   f4e49acacf74  (33,870 bytes)
+llGX12.lua             Radiomaster GX12             EdgeTX   e7b35624cb60  (33,864 bytes)
+llPkt.lua              Radiomaster Pocket           EdgeTX   eb442224495d  (33,865 bytes)
+ll_main.lua            FrSky Twin X-Lite S          ETHOS    f34c62de8065  (51,665 bytes)  [unchanged from v2.3]
+llX18.lua              FrSky Tandem X18             ETHOS    c12c4ab72bb7  (49,440 bytes)  [unchanged from v2.3]
+PilotGuide.html        —                            —        332c91810658  (17,140 bytes)  [unchanged from v2.3]
+
+INSTALL — OpenTX / EdgeTX
+------------------------------------------------------
+Copy .lua to /SCRIPTS/TELEMETRY/ on SD card.
+Assign: Model > Telemetry > Screens > Script.
+Power cycle after install.
+
+INSTALL — ETHOS
+------------------------------------------------------
+Rename ll_main.lua or llX18.lua to main.lua.
+Place in a named folder: /scripts/LLScore/main.lua
+If widget doesn't appear, delete folder and recreate.
+
+THROTTLE SIM ALTIMETER
+------------------------------------------------------
+On the Detect Alt screen, scroll to 'Thr(sim)' and confirm.
+Throttle full down = 0 ft, full up = 200 ft.
+Header shows [B SIM] or [A SIM] when active.
+
+FLIGHT QUALIFICATION
+------------------------------------------------------
+A flight scores only if: duration >= 10s AND peak >= 7ft.
+
+A/B TOGGLE — HOW TO USE (v2.3+)
+------------------------------------------------------
+During a flying window, press ENTER twice quickly (both within 500 ms)
+to switch between Score A and Score B display.
+A single press arms the timer but does NOT switch — this prevents
+accidental toggles from the button presses used to stop flights.
+
+This file is the authoritative v2.3.1 baseline.

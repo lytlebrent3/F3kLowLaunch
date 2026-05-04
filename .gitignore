@@ -1,0 +1,21 @@
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor scratch files
+*.bak
+*.swp
+*~
+
+# VS Code workspace settings (personal, shouldn't be committed)
+.vscode/
+
+# Build/packaging artifacts (in case we add them later)
+*.zip
+*.tar.gz
+build/
+dist/
+
+# Logs
+*.log

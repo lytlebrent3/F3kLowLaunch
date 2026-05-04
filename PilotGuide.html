@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F3K Low Launch Scorer v2.0 — Pilot Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&family=Bebas+Neue&display=swap');
+
+  :root {
+    --bg:       #0e1117;
+    --surface:  #161b22;
+    --border:   #21262d;
+    --accent:   #58a6ff;
+    --green:    #3fb950;
+    --orange:   #f0883e;
+    --yellow:   #e3b341;
+    --red:      #f85149;
+    --text:     #e6edf3;
+    --muted:    #8b949e;
+    --lcd-bg:   #9fcfdf;
+    --lcd-dark: #1a3a4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 64px 24px 52px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(88,166,255,0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 80% 100%, rgba(63,185,80,0.06) 0%, transparent 60%);
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: block;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 9vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── LAYOUT ── */
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── SECTION ── */
+  .section { padding: 52px 0 32px; border-bottom: 1px solid var(--border); }
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  p { margin-bottom: 14px; color: var(--muted); font-size: 15px; }
+  p strong { color: var(--text); font-weight: 500; }
+
+  /* ── SCORE FORMULA ── */
+  .formula-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  @media (max-width: 560px) { .formula-grid { grid-template-columns: 1fr; } }
+  .formula-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .formula-box .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .formula-box code {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    line-height: 1.9;
+  }
+
+  /* ── NOTE STRIP ── */
+  .note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--yellow);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 14px 0;
+  }
+  .note strong { color: var(--yellow); }
+  .note.green { border-left-color: var(--green); }
+  .note.green strong { color: var(--green); }
+  .note.red { border-left-color: var(--red); }
+  .note.red strong { color: var(--red); }
+
+  /* ── FILE TABLE ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+  }
+  tr:last-child td { border-bottom: none; }
+  code {
+    font-family: 'DM Mono', monospace;
+    background: rgba(88,166,255,0.08);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .platform-ethos { color: var(--orange); font-size: 11px; font-family: 'DM Mono', monospace; }
+  .platform-otx   { color: var(--accent); font-size: 11px; font-family: 'DM Mono', monospace; }
+  .platform-etx   { color: var(--green);  font-size: 11px; font-family: 'DM Mono', monospace; }
+
+  /* ── STEPS ── */
+  .steps { margin-top: 8px; }
+  .step {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 32px;
+    align-items: flex-start;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .step-content h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .step-content p { margin-bottom: 8px; }
+
+  /* ── KEY PILLS ── */
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .key {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .key-sep { font-size: 11px; color: var(--muted); }
+
+  /* ── LCD MOCKUP ── */
+  .lcd {
+    background: var(--lcd-bg);
+    border: 2px solid #5a8a9a;
+    border-radius: 3px;
+    padding: 3px 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--lcd-dark);
+    display: inline-block;
+    line-height: 1.5;
+    white-space: pre;
+    letter-spacing: 0.3px;
+    margin: 10px 0;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .lcd .inv {
+    background: var(--lcd-dark);
+    color: var(--lcd-bg);
+    display: inline-block;
+    padding: 0 2px;
+  }
+  .lcd .dim { opacity: 0.5; }
+  .lcd .big { font-size: 17px; font-weight: 500; letter-spacing: 0; line-height: 1.2; display: block; }
+  .lcd .med { font-size: 14px; font-weight: 500; display: inline; }
+  .lcd hr-lcd { display: block; height: 1px; background: var(--lcd-dark); opacity: 0.3; margin: 1px 0; }
+
+  /* ── TROUBLESHOOT TABLE ── */
+  .ts-table td:first-child { color: var(--red); font-size: 13px; }
+  .ts-table td:last-child  { color: var(--green); font-size: 13px; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="hero-tag">v2.0 · Official Release · April 2026</span>
+    <h1>F3K <em>Low</em><br>Launch</h1>
+    <p class="hero-sub">Lua Telemetry Script · Coded by Claude Sonnet 4.6 · Guided by Brent Lytle</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- SCORING -->
+<div class="section">
+  <div class="eyebrow">Scoring</div>
+  <h2>How It Works</h2>
+  <p>Low Launch rewards long flight times from a <strong>low launch altitude</strong>.
+  The 100 ft mark is neutral. Below 100 ft earns a bonus. Above 100 ft earns an
+  exponentially growing penalty. Your <strong>best single flight</strong> of the round
+  is your score.</p>
+
+  <div class="formula-grid">
+    <div class="formula-box">
+      <div class="label">Primary Score</div>
+      <code>St = (T / Tmax)^0.425 × 1000
+
+H ≤ 100ft:
+  score = St + (100−H)^1.6 × 0.113
+
+H > 100ft:
+  score = St − (H−100)^2.3 × 0.09
+
+Range: 0 – 1100</code>
+    </div>
+    <div class="formula-box">
+      <div class="label">Reference LL Score (parens)</div>
+      <code>score = (flight_time − peak_alt) / 2</code>
+      <p style="font-size:12px;margin-top:10px;">Shown in parentheses on the results screen for reference only.</p>
+      <div class="label" style="margin-top:14px;">Flight qualifies if</div>
+      <code>duration ≥ 10s AND peak ≥ 7ft</code>
+    </div>
+  </div>
+
+  <div class="note green">
+    <strong>Best of round:</strong> Only your highest-scoring flight counts. Fly as
+    many attempts as you like — only the best one is kept.
+  </div>
+</div>
+
+<!-- INSTALL -->
+<div class="section">
+  <div class="eyebrow">Install</div>
+  <h2>Radio Setup</h2>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Radio</th><th>File</th><th>Platform</th><th>Default SW</th></tr>
+      <tr><td>FrSky Taranis X9D+ 2019</td><td><code>llX9D.lua</code></td><td><span class="platform-otx">OpenTX</span></td><td>SF</td></tr>
+      <tr><td>FrSky Taranis X9 Lite</td><td><code>llX9L.lua</code></td><td><span class="platform-otx">OpenTX</span></td><td>SF</td></tr>
+      <tr><td>FrSky Taranis X-Lite</td><td><code>llXLit.lua</code></td><td><span class="platform-otx">OpenTX</span></td><td>SC</td></tr>
+      <tr><td>Radiomaster Pocket</td><td><code>llPkt.lua</code></td><td><span class="platform-etx">EdgeTX</span></td><td>SE</td></tr>
+      <tr><td>Radiomaster GX12</td><td><code>llGX12.lua</code></td><td><span class="platform-etx">EdgeTX</span></td><td>SG</td></tr>
+      <tr><td>FrSky Twin X-Lite S</td><td><code>ll_main.lua → main.lua</code></td><td><span class="platform-ethos">ETHOS</span></td><td>SF</td></tr>
+      <tr><td>FrSky Tandem X18</td><td><code>llX18.lua → main.lua</code></td><td><span class="platform-ethos">ETHOS</span></td><td>SF</td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>OpenTX / EdgeTX:</strong> Copy to <code>/SCRIPTS/TELEMETRY/</code> on the SD card.
+    Assign in <strong>Model → Telemetry → Screens → Script</strong>. Power cycle after install.
+  </div>
+  <div class="note">
+    <strong>ETHOS:</strong> Place in a named folder under <code>/scripts/</code>
+    (e.g. <code>/scripts/LLScore/main.lua</code>). If it doesn't appear in the widget
+    picker, delete the entire folder and recreate it fresh.
+  </div>
+  <div class="note">
+    <strong>Altimeter unit:</strong> Set your Alt sensor to feet in
+    Model → Telemetry → Alt → Edit → Unit = ft. The script warns you if it detects
+    metres and offers a 3.28× correction.
+  </div>
+</div>
+
+<!-- USING -->
+<div class="section">
+  <div class="eyebrow">Step by Step</div>
+  <h2>Using the Script</h2>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3>Detect Launch Switch</h3>
+        <p><strong>Hold your launch switch, then release it.</strong> The script
+        identifies it and advances automatically. Scroll to pick manually if
+        auto-detect doesn't work, or press ENTER to use the default switch.</p>
+        <div class="keys">
+          <span class="key">Hold + Release</span><span class="key-sep">→ auto-detect</span>
+          <span class="key">SCROLL</span><span class="key-sep">→ manual</span>
+          <span class="key">ENTER</span><span class="key-sep">→ use default</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3>Confirm Altitude Sensor</h3>
+        <p>The script shows the first altitude sensor it finds. Press ENTER to
+        confirm, or scroll to choose a different one.</p>
+        <p>If your sensor is set to metres, the script will prompt you to apply a
+        3.28× conversion. Avoid this by setting the sensor unit to ft first.</p>
+        <div class="note">
+          <strong>ETHOS debug:</strong> Scroll to the end of the sensor list and
+          select <strong>Throttle</strong> to use the throttle stick as a simulated
+          altimeter (full down = 0 ft, full up = 200 ft). The header shows
+          <strong>[SIM]</strong> when active.
+        </div>
+        <div class="keys">
+          <span class="key">ENTER</span><span class="key-sep">→ confirm</span>
+          <span class="key">SCROLL</span><span class="key-sep">→ pick different</span>
+          <span class="key">EXIT</span><span class="key-sep">→ back</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3>Set Window &amp; Max Flight Time</h3>
+        <p>Scroll to set the window duration (the actual flying time). Press ENTER
+        — max flight time defaults to the same value. Adjust if needed, then
+        press ENTER again to go to the flying screen.</p>
+        <div class="keys">
+          <span class="key">SCROLL</span><span class="key-sep">→ ±5 seconds</span>
+          <span class="key">ENTER</span><span class="key-sep">→ next / start</span>
+          <span class="key">EXIT</span><span class="key-sep">→ back</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h3>Flying the Window</h3>
+        <p><strong>Press your launch switch once</strong> (or ENTER) to start the
+        5-second countdown. Beeps at 3, 2, 1 — long beep opens the window.</p>
+        <p>For each flight: <strong>hold the switch</strong> to average your
+        baseline, then <strong>release</strong> to start the flight. The script
+        monitors peak altitude for 5 seconds, then locks it and announces it.
+        Stop the flight with the switch or ENTER.</p>
+
+        <div class="lcd"><span class="inv"> LL v2.0          LOG </span>
+Wn          Fl
+<span class="big">2:33        0:18</span>
+────────────────────────
+Pk          Alt
+<span class="med">12ft        23ft</span>
+Sc
+<span class="med">750</span>
+Rnd
+<span class="med">750</span>
+════════════════════════
+ENTER/SW=stop  EXIT=end</div>
+
+        <div class="keys">
+          <span class="key">Switch (first press)</span><span class="key-sep">→ open window</span>
+          <span class="key">Hold switch</span><span class="key-sep">→ baseline</span>
+          <span class="key">Release switch</span><span class="key-sep">→ start flight</span>
+          <span class="key">Switch / ENTER</span><span class="key-sep">→ stop flight</span>
+          <span class="key">EXIT</span><span class="key-sep">→ end task</span>
+        </div>
+        <div class="note green">
+          <strong>Wn</strong> = window remaining &nbsp;·&nbsp;
+          <strong>Fl</strong> = flight elapsed &nbsp;·&nbsp;
+          <strong>Pk</strong> = launch height (locked after 5s) &nbsp;·&nbsp;
+          <strong>Alt</strong> = live altitude &nbsp;·&nbsp;
+          <strong>Sc</strong> = this flight's score &nbsp;·&nbsp;
+          <strong>Rnd</strong> = best score so far
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h3>Round Complete</h3>
+        <p>When the window closes, the results screen shows your best flight score
+        prominently with the LL reference score in parentheses. Each flight is
+        listed with time, altitude, and score.</p>
+        <div class="keys">
+          <span class="key">ENTER</span><span class="key-sep">→ next round (keeps times)</span>
+          <span class="key">EXIT</span><span class="key-sep">→ back to setup</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TROUBLESHOOT -->
+<div class="section">
+  <div class="eyebrow">Help</div>
+  <h2>Troubleshooting</h2>
+  <div class="table-wrap">
+    <table class="ts-table">
+      <tr><th>Symptom</th><th>Fix</th></tr>
+      <tr>
+        <td>Unit prompt every session</td>
+        <td>Model → Telemetry → Alt → Edit → Unit = ft</td>
+      </tr>
+      <tr>
+        <td>Switch not detected</td>
+        <td>Scroll on detect screen and pick manually</td>
+      </tr>
+      <tr>
+        <td>Altitude reads 0</td>
+        <td>Check Model → Telemetry — confirm sensor name and receiver is bound</td>
+      </tr>
+      <tr>
+        <td>Short flights not scoring</td>
+        <td>Fly ≥ 10s and ≥ 7ft</td>
+      </tr>
+      <tr>
+        <td>Script not visible (ETHOS)</td>
+        <td>Delete entire script folder and recreate fresh</td>
+      </tr>
+      <tr>
+        <td>Script not visible (OpenTX/EdgeTX)</td>
+        <td>Power cycle radio; delete and re-copy the file</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<footer>
+  F3K Low Launch Scorer v2.0 &nbsp;·&nbsp; Official Release · April 2026 &nbsp;·&nbsp;
+  Coded by Claude Sonnet 4.6 as guided by Brent Lytle &nbsp;·&nbsp;
+  Open source — copy freely
+</footer>
+
+</body>
+</html>
